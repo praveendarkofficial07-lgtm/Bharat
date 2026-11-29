@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" id="themeColorMeta" content="#f5f2eb">
+  <meta name="description" content="A voice-first assistant for Indian public services and welfare schemes.">
+  <title>Swara</title>
+  <script>
+    try {
+      const savedTheme = localStorage.getItem('swara-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
+    } catch (error) {
+      console.warn('Could not restore the saved theme preference:', error);
+    }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/css/styles.css?v=20261129.1">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Swara home">
+      <svg class="brand-mark" aria-hidden="true" viewBox="0 0 48 48">
+        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2">
+          <path d="M24 10v28"/>
+          <path d="M17 15c-5 5-5 13 0 18M31 15c5 5 5 13 0 18"/>
+          <path d="M10 10c-8 8-8 20 0 28M38 10c8 8 8 20 0 28"/>
+        </g>
+      </svg>
+      <span>
+        <strong>Swara</strong>
+        <small id="languageName">English · en · en-IN</small>
+      </span>
+    </a>
+    <div class="header-controls">
+      <div class="language-picker">
+        <label class="sr-only" for="languageSearch" id="languageSearchLabel">Find a language</label>
+        <input id="languageSearch" type="search" autocomplete="off" placeholder="Search languages">
+        <label class="sr-only" for="languageSelector" id="languageSelectLabel">Language</label>
+        <select id="languageSelector" aria-describedby="languageModeHint"></select>
+        <div class="quick-languages" id="quickLanguages" role="group" aria-label="Quick language choices"></div>
+      </div>
+      <label class="theme-control">
+        <input id="themeSwitch" type="checkbox" role="switch" aria-checked="false">
+        <span class="theme-track" aria-hidden="true"></span>
+        <span id="themeLabel">Light</span>
+      </label>
+      <span class="dataset-count" id="datasetCount" aria-live="polite">3,400</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="conversation" aria-labelledby="pageTitle">
+      <h1 id="pageTitle">Swara</h1>
+      <p class="intro" id="introText">Ask about a scheme, benefit, eligibility, documents, or how to apply.</p>
+
+      <div class="voice-panel">
+        <div class="voice-actions">
+          <div class="agent-orb" id="agentOrb" data-state="idle" aria-hidden="true"><span></span></div>
+          <button class="primary-button" id="micButton" type="button" aria-label="Start listening">
+            <svg class="mic-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Zm6-3a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.94V22h2v-3.06A8 8 0 0 0 20 11h-2Z"/></svg>
+            <span id="micLabel">Start listening</span>
+          </button>
+          <button class="quiet-button" id="stopButton" type="button" hidden>Stop listening</button>
+          <button class="quiet-button stop-speaking-button" id="stopSpeakingButton" type="button" aria-label="Stop speaking" title="Stop speaking" hidden>
+            <svg class="stop-icon" aria-hidden="true" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="1"/></svg>
+            <span id="stopSpeakingLabel">Stop speaking</span>
+          </button>
+          <button class="quiet-button retry-button" id="retryButton" type="button" hidden>Retry voice input</button>
+          <span class="status" id="statusText" role="status" aria-live="polite">Ready</span>
+          <label class="mode-control">
+            <input id="languageModeSwitch" type="checkbox" role="switch" aria-checked="false">
+            <span class="switch-track" aria-hidden="true"></span>
+            <span id="languageModeLabel">Auto-detect</span>
+          </label>
+        </div>
+        <p class="mode-hint" id="languageModeHint"></p>
+        <div class="transcript" aria-live="polite">
+          <div class="transcript-heading">
+            <span class="transcript-label" id="transcriptLabel">TRANSCRIPT</span>
+            <span class="transcript-state" id="transcriptState"></span>
+          </div>
+          <p id="transcriptText">Your words will appear here.</p>
+        </div>
+        <form class="text-entry" id="questionForm">
+          <label class="sr-only" for="questionInput" id="questionLabel">Ask your question</label>
+          <input id="questionInput" name="question" type="text" autocomplete="off" maxlength="500" placeholder="Ask about a scheme, benefit, eligibility, documents, or how to apply">
+          <button class="send-button" id="sendButton" type="submit">Send</button>
+        </form>
+      </div>
+      <div class="voice-notice" id="voiceNotice" role="status" aria-live="polite" hidden>
+        <span id="voiceNoticeText"></span>
+        <button class="voice-fallback-button" id="voiceFallbackButton" type="button" hidden>Try English voice</button>
+      </div>
+    </section>
+
+    <section class="results-section" aria-live="polite" aria-busy="false" id="resultsSection">
+      <article class="answer-card" id="answerCard" hidden>
+        <p class="eyebrow" id="answerHeading">ANSWER</p>
+        <p class="answer-text" id="answerText"></p>
+        <p class="source-note" id="sourceNote"></p>
+      </article>
+      <div class="results-heading">
+        <h2 id="schemesHeading">Related schemes</h2>
+        <span id="resultCount"></span>
+      </div>
+      <div class="scheme-list" id="schemeList"></div>
+      <p class="verify-note" id="verifyNote">Please verify current details on an official government portal before applying.</p>
+    </section>
+  </main>
+
+  <script src="/js/language-detector.js?v=20261129.1"></script>
+  <script src="/js/i18n.js?v=20261129.1"></script>
+  <script src="/js/nlp-parser.js?v=20261129.1"></script>
+  <script src="/js/dialog-engine.js?v=20261129.1"></script>
+  <script src="/js/speech.js?v=20261129.1"></script>
+  <script src="/js/app.js?v=20261129.1"></script>
+</body>
+</html>
